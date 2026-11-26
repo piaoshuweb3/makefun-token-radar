@@ -1,15 +1,45 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Radar: pre-token protocols ranked by implied value</title>
-<link rel="stylesheet" href="app.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Radar | Pre-Token Alpha Ranking</title>
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<a class="skip" href="#board">Skip to the board</a>
-<main id="board" tabindex="-1" aria-busy="true"></main>
-<script src="../data.js"></script>
-<script src="app.js"></script>
+  <div class="badges" style="display: none;">
+    <a href="https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01"><img src="https://make.fun/badge/token-radar-01.svg" alt="make.fun · token-radar-01"></a>
+    <a href="https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01"><img src="https://make.fun/badge/token-radar-01/piaoshuweb3/makefun-token-radar/rank.svg" alt="rank"></a>
+    <a href="https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01"><img src="https://make.fun/badge/token-radar-01/piaoshuweb3/makefun-token-radar/reward.svg" alt="reward"></a>
+  </div>
+
+  <a class="skip" href="#board">Skip to the board</a>
+  
+  <header class="page-header">
+    <div class="shell">
+      <h1>Token Radar</h1>
+      <p class="formula-intro">
+        Implied Value = Base (TVL &times; 0.25) &times; Growth Mult (7d TVL) &times; Maturity Mult (Age).
+      </p>
+    </div>
+  </header>
+
+  <main id="board" tabindex="-1" aria-busy="true">
+    <div class="shell loading">Loading Protocol Alpha...</div>
+  </main>
+
+  <footer class="page-footer">
+    <div class="shell">
+      <div class="footer-badges">
+        <a href="https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01"><img src="https://make.fun/badge/token-radar-01.svg" alt="make.fun · token-radar-01"></a>
+        <a href="https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01"><img src="https://make.fun/badge/token-radar-01/piaoshuweb3/makefun-token-radar/rank.svg" alt="rank"></a>
+        <a href="https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01"><img src="https://make.fun/badge/token-radar-01/piaoshuweb3/makefun-token-radar/reward.svg" alt="reward"></a>
+      </div>
+      <p>&copy; 2026 Token Radar | Built for make.fun</p>
+    </div>
+  </footer>
+
+  <script src="../data.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
