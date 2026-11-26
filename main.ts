@@ -1,8 +1,18 @@
-// Token Radar 01 - Main Entry Point (Custom Author Implementation)
+// Token Radar 01 - Main Entry Point
 // Node 22 standard library only, zero external dependencies.
-// Reads the snapshot, scores pre-token protocols by implied token value per rules,
-// builds the ranked board, writes board.json and data.js, copies dashboard assets and screenshots,
-// and packages the final dossier using vendor/makefun-board.ts.
+//
+// Valuation & Scoring Formula:
+//   base       = tvl_usd * 0.25
+//   growth     = clamp(change_7d, -60, 120) percent
+//   growthMult = 1 + (growth / 100) * 0.5
+//   maturity   = 0.6 + min(age_days, 1095) / 1095 * 0.4 (unknown age: 365 days)
+//   implied    = max(1, round(base * growthMult * maturity))
+//
+// Stable Ranking & Tie-Break Rule:
+//   Protocols are sorted and ranked by:
+//     1. implied_value_usd (descending)
+//     2. tvl_usd (descending)
+//     3. slug (alphabetical ascending, code-unit order)
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,10 +42,17 @@ if (!existsSync(snapshotPath)) {
   process.exit(2);
 }
 
+let parsedSnapshot: any;
+try {
+  const rawSnapshotText = readFileSync(snapshotPath, 'utf8');
+  parsedSnapshot = parseSnapshot(rawSnapshotText);
+} catch (err) {
+  process.stderr.write(`token radar error: failed to read or parse snapshot at ${snapshotPath}: ${String(err)}\n`);
+  process.exit(1);
+}
+
 const outputDir = parseCliArg('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 
-const rawSnapshotText = readFileSync(snapshotPath, 'utf8');
-const parsedSnapshot = parseSnapshot(rawSnapshotText);
 const { board, radar } = buildRadar(parsedSnapshot);
 
 const validationError = boardIssue(board, parsedSnapshot);
@@ -44,9 +61,14 @@ if (validationError !== null) {
   process.exit(1);
 }
 
-mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, 'board.json'), `${JSON.stringify({ rows: board })}\n`);
-writeFileSync(join(outputDir, 'data.js'), dataScript(radar));
+try {
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(join(outputDir, 'board.json'), `${JSON.stringify({ rows: board })}\n`);
+  writeFileSync(join(outputDir, 'data.js'), dataScript(radar));
+} catch (err) {
+  process.stderr.write(`token radar error: failed to write board outputs: ${String(err)}\n`);
+  process.exit(1);
+}
 
 function mirrorDirectory(src: string, dest: string): string[] {
   if (!existsSync(src)) return [];
@@ -77,14 +99,19 @@ for (const name of screenshotFiles) {
   }
 }
 
-writeFileSync(
-  join(outputDir, 'dossier.json'),
-  buildDossier(outputDir, {
-    text_max_bytes: TEXT_BYTE_LIMIT,
-    screenshots: IMAGE_LIMITS,
-    dashboard: { max_files: 400, max_bytes: 4_194_304 },
-  })
-);
+try {
+  writeFileSync(
+    join(outputDir, 'dossier.json'),
+    buildDossier(outputDir, {
+      text_max_bytes: TEXT_BYTE_LIMIT,
+      screenshots: IMAGE_LIMITS,
+      dashboard: { max_files: 400, max_bytes: 4_194_304 },
+    })
+  );
+} catch (err) {
+  process.stderr.write(`token radar error: failed to build dossier: ${String(err)}\n`);
+  process.exit(1);
+}
 
 process.stdout.write(
   `token radar: processed ${parsedSnapshot.protocols.length} protocols, ${parsedSnapshot.watchlist.length} watchlist, ${board.length} board rows (${radar.early_size} early, ${radar.live_size} live)\n` +
